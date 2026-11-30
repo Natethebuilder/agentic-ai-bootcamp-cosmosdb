@@ -37,8 +37,8 @@ The lab automation in [`labautomation/`](labautomation/README.md) deploys a dedi
 
 | Dashboard value | Used for |
 |---|---|
-| `CosmosAccountName`, `CosmosEndpoint`, `CosmosDatabase` | Chat history and the product catalog (containers `chats`, `products`, `test`) |
-| `FoundryEndpoint` | Base URL of the model endpoint |
+| `CosmosEndpoint`, `CosmosDatabase` | Set `COSMOS_ENDPOINT` and `COSMOS_DATABASE` in step 00d for chat history and the product catalog (containers `chats`, `products`, `test`) |
+| `FoundryEndpoint` | Set `FOUNDRY_ENDPOINT` in step 00d to the model base URL, without a trailing slash or `/openai` suffix |
 | `ChatDeploymentName`, `EmbeddingDeploymentName`, `EmbeddingDimensions` | Chat model, embeddings model and vector size (1536) |
 
 Access is Entra only; there are no keys. RBAC can take a few minutes to propagate after deployment.

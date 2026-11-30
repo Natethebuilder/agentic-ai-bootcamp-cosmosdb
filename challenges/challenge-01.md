@@ -28,10 +28,12 @@ Complete 00a yourself, then paste the remaining prompts from [prompt.txt](../res
 
 ```text
 00d. Fill in the values from your lab dashboard. They are used in all remaining steps:
-COSMOS_ACCOUNT_NAME = "<<CosmosAccountName, e.g. cosmosbc-akxrmfe6rcnty>>"
-COSMOS_DATABASE = "<<CosmosDatabase, e.g. cosmosbc>>"
-FOUNDRY_ENDPOINT = "<<FoundryEndpoint, e.g. https://cosmosbc-akxrmfe6rcnty.services.ai.azure.com>>"
+COSMOS_ENDPOINT = "https://cosmosdb-<<hash during bootcamp>>-<<your number>>.documents.azure.com:443/"
+COSMOS_DATABASE = "cosmosbc"
+FOUNDRY_ENDPOINT = "https://foundry-<<hash during bootcamp>>-<<your number>>.services.ai.azure.com"
 ```
+
+Use the full `CosmosEndpoint` and `FoundryEndpoint` URLs from your dashboard, not account names. `FOUNDRY_ENDPOINT` is the base URL without a trailing slash or `/openai` suffix. Reuse these endpoints and `COSMOS_DATABASE` in all remaining challenges.
 
 ### Agree and sign in (01-02)
 
@@ -48,7 +50,7 @@ Accept the [constitution](../resources/copilot-instructions.md) before building 
 ### Check connectivity (03-04)
 
 ```text
-03. Check for connectivity to Cosmos DB account "<COSMOS_ACCOUNT_NAME from 00d>" (endpoint https://<COSMOS_ACCOUNT_NAME from 00d>.documents.azure.com:443/) and db name "<COSMOS_DATABASE from 00d>". List all containers in database.
+03. Check for connectivity to Cosmos DB endpoint <COSMOS_ENDPOINT from 00d> and db name "<COSMOS_DATABASE from 00d>". List all containers in database.
 ```
 
 ```text
