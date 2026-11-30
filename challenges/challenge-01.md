@@ -2,6 +2,8 @@
 
 **[Home](../Readme.md)** - [Next Challenge](challenge-02.md)
 
+> All materials, including the prompts ([`prompt.txt`](https://github.com/rebremer/agentic-ai-bootcamp-cosmosdb/blob/main/resources/prompt.txt)) and the constitution ([`copilot-instructions.md`](https://github.com/rebremer/agentic-ai-bootcamp-cosmosdb/blob/main/resources/copilot-instructions.md)), are also available at [GitHub - rebremer/agentic-ai-bootcamp-cosmosdb](https://github.com/rebremer/agentic-ai-bootcamp-cosmosdb).
+
 ## Goal
 
 Set up VS Code with GitHub Copilot, agree on the guardrails in the constitution and verify that you can reach your own Cosmos DB account and Foundry model endpoint with your Entra identity.
