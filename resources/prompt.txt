@@ -4,7 +4,7 @@ Non GHCP, Init:
 
 GHCP, Init:
 
-00b. Create new folder .github and download constitution file folder from https://github.com/rebremer/agentic-ai-bootcamp-cosmosdb/.github/copilot-instructions.md
+00b. Create new folder .github and download the constitution from https://raw.githubusercontent.com/rebremer/agentic-ai-bootcamp-cosmosdb/HEAD/resources/copilot-instructions.md. Save it as .github/copilot-instructions.md in the workspace.
 00c. Install the extension "Live Server" (Ritwick Dey, ritwickdey.LiveServer) via the Extensions view, or run code --install-extension ritwickdey.LiveServer.
 00d. Fill in the values from your lab dashboard. They are used in all remaining steps:
 COSMOS_ACCOUNT_NAME = "<<CosmosAccountName, e.g. cosmosbc-akxrmfe6rcnty>>"

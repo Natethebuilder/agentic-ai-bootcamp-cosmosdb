@@ -6,20 +6,61 @@
 
 Set up VS Code with GitHub Copilot, agree on the guardrails in the constitution and verify that you can reach your own Cosmos DB account and Foundry model endpoint with your Entra identity.
 
-## Actions
+## Prompts
 
-* Create a new folder `bootcamp-cosmosdb`, open it in VS Code and open Copilot chat (prompts 00a-00b).
-* Download `.github/copilot-instructions.md` from this repository into the folder `.github`.
-* Install the Live Server extension (`ritwickdey.LiveServer`).
-* Fill in the values from your lab dashboard (prompt 00d).
-* Paste prompts 01-04 from [prompt.txt](../resources/prompt.txt) one by one: read the constitution, sign in, list the Cosmos DB containers and ask `gpt-4.1-mini` for the capital of France.
+Complete 00a yourself, then paste the remaining prompts from [prompt.txt](../resources/prompt.txt) into Copilot one at a time. Replace dashboard placeholders before sending.
+
+### Prepare VS Code (00a-00d)
+
+```text
+00a. Create new folder bootcamp-cosmosdb, open folder in Visual Studio Code and open GHCP chat
+```
+
+```text
+00b. Create new folder .github and download the constitution from https://raw.githubusercontent.com/rebremer/agentic-ai-bootcamp-cosmosdb/HEAD/resources/copilot-instructions.md. Save it as .github/copilot-instructions.md in the workspace.
+```
+
+```text
+00c. Install the extension "Live Server" (Ritwick Dey, ritwickdey.LiveServer) via the Extensions view, or run code --install-extension ritwickdey.LiveServer.
+```
+
+```text
+00d. Fill in the values from your lab dashboard. They are used in all remaining steps:
+COSMOS_ACCOUNT_NAME = "<<CosmosAccountName, e.g. cosmosbc-akxrmfe6rcnty>>"
+COSMOS_DATABASE = "<<CosmosDatabase, e.g. cosmosbc>>"
+FOUNDRY_ENDPOINT = "<<FoundryEndpoint, e.g. https://cosmosbc-akxrmfe6rcnty.services.ai.azure.com>>"
+```
+
+### Agree and sign in (01-02)
+
+```text
+01. Read the constitution in folder .github. Discuss its main choices and trade-offs with me. Don't deploy anything yet.
+```
+
+Accept the [constitution](../resources/copilot-instructions.md) before building anything. Use only your hackathon identity; provide a TAP only when sign-in requires it.
+
+```text
+02. Prompt for the user account and the TAP key. In the remaining of the hackathon, these accounts will be used to authenticate to Azure and the Foundry and Cosmos DB endpoints. Don't output other users in the chat.
+```
+
+### Check connectivity (03-04)
+
+```text
+03. Check for connectivity to Cosmos DB account "<COSMOS_ACCOUNT_NAME from 00d>" (endpoint https://<COSMOS_ACCOUNT_NAME from 00d>.documents.azure.com:443/) and db name "<COSMOS_DATABASE from 00d>". List all containers in database.
+```
+
+```text
+04. Check for connectivity to Foundry endpoint <FOUNDRY_ENDPOINT from 00d> by asking what is the capital of France using model "gpt-4.1-mini". Use the Entra token with audience https://cognitiveservices.azure.com
+```
+
+On 401/403, retry at most once, then stop and ask. Do not switch identities.
 
 ## Success criteria
 
-* You discussed the constitution with Copilot and understand why the app is browser-only.
+* The constitution is installed and accepted, and Live Server is installed.
 * Copilot lists the containers `chats`, `products` and `test` in your database.
-* Copilot gets an answer from `gpt-4.1-mini` through your Foundry endpoint.
-* No token or credential was shown in the chat or saved in a committed file.
+* Copilot gets the answer Paris from `gpt-4.1-mini` through your Foundry endpoint.
+* Only the hackathon identity was used; no credentials were exposed or committed.
 
 ## Learning resources
 
