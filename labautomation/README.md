@@ -31,7 +31,7 @@ Resources per participant are unchanged: serverless Cosmos DB (vector search, ke
 `products` (`/category`, 1536-dimensional cosine vector index) and `test` (`/id`); an `AIServices` S0 Foundry account with
 `gpt-4.1-mini` and `text-embedding-3-small` (GlobalStandard, capacity 10 each). Participants get *Cosmos DB Built-in Data
 Contributor* scoped to their database and *Cognitive Services OpenAI User* on their Foundry account. No keys, passwords or tokens are created or emitted.
-Account names are `cosmosdb-<unique>-<number>` and `foundry-<unique>-<number>`. `<unique>` is `uniqueString(subscription, resource group, nameSeed)` and is the same for both accounts; `<number>` is the trailing number of the resource group name (`rg-labuser-0010` gives `0010`; the segment is omitted if there is none). Reruns update the same resources. Accounts created under the earlier `cosmosbc-...` names keep them; a rerun on such a resource group would create new accounts next to them.
+Account names are `cosmosdb-<unique>-<number>` and `foundry-<unique>-<number>`. `<unique>` is the same for both accounts and for all resource groups of a subscription: `uniqueString(subscription, nameSeed)`. `<number>` is the trailing number of the resource group name (`rg-labuser-0010` gives `0010`) and keeps the participants apart. Without a trailing number the segment is omitted and `<unique>` also includes the resource group name, so names stay distinct. Two resource groups in one subscription with the same trailing number would collide. Reruns update the same resources. Accounts created under the earlier `cosmosbc-...` names keep them; a rerun on such a resource group would create new accounts next to them.
 
 ## How `deploy-lab.ps1` behaves
 

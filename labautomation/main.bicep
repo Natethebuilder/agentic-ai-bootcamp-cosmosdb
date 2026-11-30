@@ -61,9 +61,12 @@ param tags { *: string } = {}
 var cosmosDataContributorRoleId = '00000000-0000-0000-0000-000000000002'
 var openAiUserRoleId = '5e0bd9bd-7b93-4f28-af87-19fc36ad61bd'
 
-// Globally unique, but stable per subscription and resource group so reruns update the same accounts.
-// Cosmos DB and Foundry share the same unique segment.
-var uniqueSegment = uniqueString(subscription().subscriptionId, resourceGroup().name, nameSeed)
+// Globally unique, but stable per subscription so reruns update the same accounts. With a participant number the
+// hash is shared by all resource groups of the subscription and the number tells them apart; without one the
+// resource group name keeps the names apart. Cosmos DB and Foundry share the same unique segment.
+var uniqueSegment = empty(participantNumber)
+  ? uniqueString(subscription().subscriptionId, resourceGroup().name, nameSeed)
+  : uniqueString(subscription().subscriptionId, nameSeed)
 var nameSuffix = empty(participantNumber) ? uniqueSegment : '${uniqueSegment}-${participantNumber}'
 var cosmosName = 'cosmosdb-${nameSuffix}'
 var foundryName = 'foundry-${nameSuffix}'
