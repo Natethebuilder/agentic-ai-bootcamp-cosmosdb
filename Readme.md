@@ -1,70 +1,51 @@
 # Agentic AI bootcamp: build a bike store website with GitHub Copilot
 
-In this bootcamp you build **Summit & Spoke**, an outdoor and bike store website with an AI gear expert, in Visual Studio Code with GitHub Copilot (GHCP). You do not write the code yourself: you steer Copilot with two files. You can find an example of what you can create [here](resources/bikeshop_website_example.png).
+Build **Summit & Spoke**, an outdoor and bike store website with an AI gear expert, in Visual Studio Code with GitHub Copilot. You don't write the code yourself: you steer Copilot with two files.
 
-| File | What it is |
+![Example bike store website with winter vibe](resources/bikeshop_website_example_winter.png)
+
+| File | Purpose |
 |---|---|
-| [`resources/copilot-instructions.md`](resources/copilot-instructions.md) | The **instructions** (the "constitution"). Copy it to `.github/copilot-instructions.md` in your bootcamp workspace in step 00b so Copilot reads it automatically in every chat. It sets the guardrails: plain HTML, CSS and JavaScript, no backend, protect credentials, build one step at a time, and how to connect to Azure. |
-| [`resources/prompt.txt`](resources/prompt.txt) | The **prompts**. Numbered steps that you paste into Copilot chat one at a time, in order. |
-
-## How it works
-
-1. Copy the constitution into your workspace in step 00b and discuss and accept it with Copilot in step 01. Copilot follows it for the whole session, so every step stays within the same rules.
-2. You paste the next prompt from `prompt.txt` into Copilot chat.
-3. Copilot builds it, tests it and reports what changed. You check the result in the browser before moving on.
+| [`resources/copilot-instructions.md`](resources/copilot-instructions.md) | The **constitution**: guardrails Copilot follows in every chat (plain HTML/CSS/JS, no backend, protect credentials, one step at a time). |
+| [`resources/prompt.txt`](resources/prompt.txt) | The **prompts**: numbered steps you paste into Copilot chat one at a time. |
 
 ## What you build
 
-The prompts take you from an empty folder to a working store:
-
-1. **Set up:** create the `chatapp` folder and install the Live Server extension in VS Code.
-2. **Connectivity:** sign in with your hackathon account and check access to your Azure Cosmos DB account and Foundry model endpoint.
-3. **Chat:** a mock chat first, then connected to the real LLM, with the conversation history stored in Cosmos DB.
-4. **Product store:** vectorize the product file `products.sample.json` into Cosmos DB, and add `CosmosDBadmin.html` to inspect containers, chat history and embeddings.
-5. **RAG:** connect the chat to the vectorized products so you can ask questions about the catalog (retrieval-augmented generation).
-6. **Polish:** make the site look like a real outdoor and bike store.
+1. **Connect:** sign in with your hackathon account and reach your Cosmos DB account and Foundry model endpoint.
+2. **Chat:** a mock chat, then a live chat with history stored in Cosmos DB.
+3. **Product store:** vectorize `products.sample.json` into Cosmos DB and ask catalog questions with RAG.
+4. **Polish:** make it look like a real outdoor and bike store, with a winter vibe.
 
 ## Prerequisites
 
-- Visual Studio Code with GitHub Copilot (agent mode).
-- The Live Server extension (`ritwickdey.LiveServer`).
-- The hackathon user account and Temporary Access Pass you receive from the organizers. Copilot asks for them in step 02.
-- The values on your lab dashboard (see below), which you fill in at step 00d.
-
-### Your environment
-
-The lab automation in [`labautomation/`](labautomation/README.md) deploys a dedicated Cosmos DB account and Foundry account (with `gpt-4.1-mini` and `text-embedding-3-small`) in your resource group. Your dashboard shows these values; none of them are secrets:
+- Visual Studio Code with GitHub Copilot (agent mode) and the Live Server extension (`ritwickdey.LiveServer`).
+- The hackathon account and Temporary Access Pass from the organizers.
+- The values from your lab dashboard (none are secrets), which you fill in at step 00d:
 
 | Dashboard value | Used for |
 |---|---|
-| `CosmosEndpoint`, `CosmosDatabase` | Set `COSMOS_ENDPOINT` and `COSMOS_DATABASE` in step 00d for chat history and the product catalog (containers `chats`, `products`, `test`) |
-| `FoundryEndpoint` | Set `FOUNDRY_ENDPOINT` in step 00d to the model base URL, without a trailing slash or `/openai` suffix |
-| `ChatDeploymentName`, `EmbeddingDeploymentName`, `EmbeddingDimensions` | Chat model, embeddings model and vector size (1536) |
+| `CosmosEndpoint`, `CosmosDatabase` | `COSMOS_ENDPOINT` and `COSMOS_DATABASE`: chat history and products (containers `chats`, `products`, `test`) |
+| `FoundryEndpoint` | `FOUNDRY_ENDPOINT`: model base URL, without a trailing slash or `/openai` suffix |
 
-Access is Entra only; there are no keys. RBAC can take a few minutes to propagate after deployment.
+Models are `gpt-4.1-mini` and `text-embedding-3-small` (1536 dimensions). Access is Entra only, with no keys; RBAC can take a few minutes to propagate. See [`labautomation/`](labautomation/README.md) for how the environment is deployed.
 
-## Challenges
+## Challenges and solutions
 
-* [Challenge 1 - Connect to Cosmos DB and Foundry](challenges/challenge-01.md)  **<- Start here**
-* [Challenge 2 - Build the chat app](challenges/challenge-02.md)
-* [Challenge 3 - Build the product store with RAG](challenges/challenge-03.md)
-* [Challenge 4 - Make it look like a real store](challenges/challenge-04.md)
+| Challenge | Solution (spoiler warning) |
+|---|---|
+| [1 - Connect to Cosmos DB and Foundry](challenges/challenge-01.md) **<- Start here** | [Solution 1](walkthrough/solution-01.md) |
+| [2 - Build the chat app](challenges/challenge-02.md) | [Solution 2](walkthrough/solution-02.md) |
+| [3 - Build the product store with RAG](challenges/challenge-03.md) | [Solution 3](walkthrough/solution-03.md) |
+| [4 - Make it look like a real store](challenges/challenge-04.md) | [Solution 4](walkthrough/solution-04.md) |
 
-## Solutions - Spoilerwarning
-
-* [Solution 1 - Connect to Cosmos DB and Foundry](walkthrough/solution-01.md)
-* [Solution 2 - Build the chat app](walkthrough/solution-02.md)
-* [Solution 3 - Build the product store with RAG](walkthrough/solution-03.md)
-* [Solution 4 - Make it look like a real store](walkthrough/solution-04.md)
-
-## Run it
+## How to run
 
 1. Open this folder in VS Code and open Copilot chat.
-2. Paste the prompts one by one (they are also listed in each [walkthrough](walkthrough/solution-01.md) step and in `resources/prompt.txt`), checking each result before the next.
+2. Paste the prompts one by one and check each result before the next.
 3. Open `chatapp/index.html` with Live Server (right-click, **Open with Live Server**).
 
 ## Good to know
 
-- Everything runs locally in the browser. Nothing is deployed to Azure.
+- Everything runs locally in the browser; nothing is deployed to Azure.
 - Access tokens are short-lived and kept in a git-ignored file (`chatapp/config.local.js`). Never commit credentials.
-- Direct browser access to Azure services is fine for this controlled bootcamp, but it is not a production architecture.
+- Direct browser access to Azure services is fine for this bootcamp, but it is not a production architecture.
