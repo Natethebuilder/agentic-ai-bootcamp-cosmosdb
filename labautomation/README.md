@@ -31,7 +31,7 @@ Resources per participant are unchanged: serverless Cosmos DB (vector search, ke
 `products` (`/category`, 1536-dimensional cosine vector index) and `test` (`/id`); an `AIServices` S0 Foundry account with
 `gpt-4.1-mini` and `text-embedding-3-small` (GlobalStandard, capacity 10 each). Participants get *Cosmos DB Built-in Data
 Contributor* scoped to their database and *Cognitive Services OpenAI User* on their Foundry account. No keys, passwords or tokens are created or emitted.
-Account names are `cosmosbc-<uniqueString(subscription, resource group, nameSeed)>`, so reruns update the same resources.
+Account names are `cosmosdb-<unique>-<number>` and `foundry-<unique>-<number>`. `<unique>` is `uniqueString(subscription, resource group, nameSeed)` and is the same for both accounts; `<number>` is the trailing number of the resource group name (`rg-labuser-0010` gives `0010`; the segment is omitted if there is none). Reruns update the same resources. Accounts created under the earlier `cosmosbc-...` names keep them; a rerun on such a resource group would create new accounts next to them.
 
 ## How `deploy-lab.ps1` behaves
 
@@ -59,8 +59,8 @@ Account names are `cosmosbc-<uniqueString(subscription, resource group, nameSeed
   `az cognitiveservices usage list --location <region> --subscription <id>`. Reserve 20 x the declared capacity per subscription and region.
 - Default Cosmos DB account (50) and Foundry account limits per region and subscription cap `labsPerSubscription`; 20 leaves headroom.
 - Dedicated accounts isolate data, not quota. Clients must handle `429`.
-- `deploy-lab.ps1` does not pass `-RgOwnerEntraObjectIds` to `Invoke-MhhDeploymentWithRegionFallback`, so participants should only get the data-plane roles from `main.bicep`.
-  Verify after deployment that no Owner role exists on the resource group; if the platform still grants it, participants can re-enable keys.
+- Keeps participants limited to the data-plane roles from `main.bicep`: after a successful deployment `deploy-lab.ps1` removes the Reader (subscription) and Owner (resource group) assignments that the platform granted. A failed removal only logs a warning, so check the role assignments after rollout.
+- `deploy-lab.ps1` does not pass `-RgOwnerEntraObjectIds` to `Invoke-MhhDeploymentWithRegionFallback`.
 - Cosmos CORS defaults to Live Server origins (`http://localhost:5500`, `http://127.0.0.1:5500`); extend `corsOrigins` in `main.bicep` if needed.
 - Foundry soft-delete can reserve account names after teardown; change `nameSeed` if a name collides.
 - `estimatedDailyCostsUsd` (2.0) and `groups` (empty) are placeholders: tune the cost and add `GHCPUsers` if the platform should assign Copilot seats.

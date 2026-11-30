@@ -30,6 +30,7 @@ function Reset-State {
     $state.ProviderState = 'Registered'
     $state.HelperCalls = [System.Collections.Generic.List[hashtable]]::new()
     $state.DeploymentCalls = [System.Collections.Generic.List[hashtable]]::new()
+    $state.RemovedRoles = [System.Collections.Generic.List[string]]::new()
     $state.Outputs = @{
         cosmosAccountName = 'cosmosbc-abc'; cosmosEndpoint = 'https://cosmosbc-abc.documents.azure.com:443/'
         cosmosDatabase = 'cosmosbc'; foundryEndpoint = 'https://cosmosbc-abc.services.ai.azure.com'
@@ -54,6 +55,15 @@ function Invoke-MhhDeploymentWithRegionFallback {
     param($PreferredLocations, $ResourceGroupName, $RgOwnerEntraObjectIds, $TemplateFile, $TemplateParameterObject, $DeploymentNamePrefix)
     $state.HelperCalls.Add(@{ Locations = $PreferredLocations; Group = $ResourceGroupName; Owners = $RgOwnerEntraObjectIds; Parameters = $TemplateParameterObject })
     @{ Success = $true; LocationUsed = $PreferredLocations[-1]; Outputs = $state.Outputs }
+}
+function Get-AzRoleAssignment {
+    param($ObjectId, $RoleDefinitionName, $Scope)
+    [pscustomobject]@{ ObjectId = $ObjectId; Role = $RoleDefinitionName; Scope = $Scope }
+    [pscustomobject]@{ ObjectId = $ObjectId; Role = $RoleDefinitionName; Scope = '/providers/Microsoft.Management/managementGroups/inherited' }
+}
+function Remove-AzRoleAssignment {
+    param($InputObject)
+    $state.RemovedRoles.Add("$($InputObject.ObjectId)|$($InputObject.Role)|$($InputObject.Scope)")
 }
 function New-AzResourceGroupDeployment {
     param($Name, $ResourceGroupName, $TemplateFile, $TemplateParameterObject, $Mode)
@@ -95,6 +105,11 @@ $names = @($output | ForEach-Object { $_.HackboxCredential.name })
 Assert-True ($names.Count -eq 9 -and 'CosmosEndpoint' -in $names -and 'FoundryEndpoint' -in $names) 'Expected the nine participant credentials.'
 Assert-True ('Lab Resource Group' -notin $names) 'Resource group deployments must not emit Lab Resource Group.'
 Assert-True ((Get-Credential $output 'Region') -eq 'norwayeast') 'Region must be the effective region.'
+$sub = "/subscriptions/$($base.SubscriptionId)"
+$expectedRemovals = @(
+    "$userA|Reader|$sub", "$userA|Owner|$sub/resourceGroups/rg-test",
+    "$userB|Reader|$sub", "$userB|Owner|$sub/resourceGroups/rg-test")
+Assert-True (($state.RemovedRoles -join ';') -eq ($expectedRemovals -join ';')) 'Only the exact-scope Reader and Owner assignments of every participant must be removed.'
 
 # Populated resource group: incremental deployment in place, never the destructive helper.
 Reset-State
@@ -103,6 +118,14 @@ $output = Invoke-Lab $base
 Assert-True ($state.HelperCalls.Count -eq 0 -and $state.DeploymentCalls.Count -eq 1) 'Populated scope must deploy in place.'
 Assert-True ($state.DeploymentCalls[0].Mode -eq 'Incremental') 'In-place deployment must be incremental.'
 Assert-True ((Get-Credential $output 'CosmosEndpoint') -eq $state.Outputs.cosmosEndpoint) 'In-place deployment must publish template outputs.'
+
+# The trailing number of the resource group name is passed on for the account names.
+Reset-State
+Invoke-Lab (Merge-Args @{ ResourceGroupName = 'rg-labuser-0010' }) | Out-Null
+Assert-True ($state.HelperCalls[0].Parameters.participantNumber -eq '0010') 'Trailing resource group number must become participantNumber.'
+Reset-State
+Invoke-Lab $base | Out-Null
+Assert-True (-not $state.HelperCalls[0].Parameters.ContainsKey('participantNumber')) 'No participantNumber without a trailing number.'
 
 # Comma-separated regions are accepted.
 Reset-State

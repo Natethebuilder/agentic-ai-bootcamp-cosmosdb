@@ -91,6 +91,10 @@ if ($existingGroup) {
 }
 
 $templateParameters = @{ participantObjectIds = $userIds }
+# A trailing number in the resource group name (rg-labuser-0010) identifies the participant in the account names.
+if ($effectiveResourceGroup -match '(\d{1,8})$') {
+    $templateParameters['participantNumber'] = $Matches[1]
+}
 
 Update-MhhToken | Out-Null
 if ($populated) {
@@ -127,6 +131,24 @@ foreach ($name in 'cosmosAccountName', 'cosmosEndpoint', 'cosmosDatabase', 'foun
     'chatDeployment', 'embeddingDeployment', 'embeddingDimensions') {
     if (-not $outputs.ContainsKey($name) -or [string]::IsNullOrWhiteSpace([string]$outputs[$name])) {
         throw "Deployment succeeded but output '$name' is missing; not publishing credentials."
+    }
+}
+
+# The platform grants Reader on the subscription and Owner on the resource group. Participants only need the
+# data-plane roles from main.bicep, so remove exactly those two assignments (never inherited ones).
+$subscriptionScope = "/subscriptions/$SubscriptionId"
+$groupScope = "$subscriptionScope/resourceGroups/$effectiveResourceGroup"
+foreach ($userId in $userIds) {
+    foreach ($grant in @(@{ Role = 'Reader'; Scope = $subscriptionScope }, @{ Role = 'Owner'; Scope = $groupScope })) {
+        try {
+            $assignments = @(Get-AzRoleAssignment -ObjectId $userId -RoleDefinitionName $grant.Role -Scope $grant.Scope -ErrorAction Stop |
+                Where-Object { $_.Scope -ieq $grant.Scope })
+            foreach ($assignment in $assignments) {
+                Remove-AzRoleAssignment -InputObject $assignment -ErrorAction Stop | Out-Null
+            }
+        } catch {
+            Write-Warning "Could not remove $($grant.Role) on $($grant.Scope) for $userId`: $($_.Exception.Message)"
+        }
     }
 }
 

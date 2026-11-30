@@ -14,10 +14,9 @@ type modelDeployment = {
 @minLength(1)
 param participantObjectIds string[]
 
-@description('Lowercase alphanumeric base name for the Cosmos DB and Foundry accounts, starting with a letter.')
-@minLength(3)
-@maxLength(12)
-param namePrefix string = 'cosmosbc'
+@description('Optional participant number appended to the account names, e.g. 0010 gives cosmosdb-<unique>-0010 and foundry-<unique>-0010.')
+@maxLength(8)
+param participantNumber string = ''
 
 @description('Optional seed for the random account name segment. Change it if a name is still reserved, e.g. by a soft-deleted Foundry account.')
 param nameSeed string = ''
@@ -63,12 +62,16 @@ var cosmosDataContributorRoleId = '00000000-0000-0000-0000-000000000002'
 var openAiUserRoleId = '5e0bd9bd-7b93-4f28-af87-19fc36ad61bd'
 
 // Globally unique, but stable per subscription and resource group so reruns update the same accounts.
-var accountName = '${namePrefix}-${uniqueString(subscription().subscriptionId, resourceGroup().name, nameSeed)}'
+// Cosmos DB and Foundry share the same unique segment.
+var uniqueSegment = uniqueString(subscription().subscriptionId, resourceGroup().name, nameSeed)
+var nameSuffix = empty(participantNumber) ? uniqueSegment : '${uniqueSegment}-${participantNumber}'
+var cosmosName = 'cosmosdb-${nameSuffix}'
+var foundryName = 'foundry-${nameSuffix}'
 // SecurityControl=Ignore keeps the subscription's security automation from closing the Cosmos DB and Foundry firewalls.
 var resourceTags = union(tags, { purpose: 'cosmosdb-bootcamp', SecurityControl: 'Ignore' })
 
 resource cosmos 'Microsoft.DocumentDB/databaseAccounts@2024-11-15' = {
-  name: accountName
+  name: cosmosName
   location: location
   kind: 'GlobalDocumentDB'
   tags: resourceTags
@@ -195,12 +198,12 @@ resource cosmosAccess 'Microsoft.DocumentDB/databaseAccounts/sqlRoleAssignments@
 ]
 
 resource foundry 'Microsoft.CognitiveServices/accounts@2025-06-01' = {
-  name: accountName
+  name: foundryName
   location: location
   kind: 'AIServices'
   tags: resourceTags
   properties: {
-    customSubDomainName: accountName
+    customSubDomainName: foundryName
     publicNetworkAccess: 'Enabled'
     disableLocalAuth: true
   }
